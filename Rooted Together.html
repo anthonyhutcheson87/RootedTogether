@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Us — Daily Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAF6F1;--blush:#E8C9BE;--rose:#C27D72;--deep:#6B3A3A;
+  --mauve:#9E6B6B;--ink:#2E1A1A;--soft:#F2E8E4;--white:#FFFCFA;
+  --border:#E0C9C0;--shadow:rgba(107,58,58,0.08);
+}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;font-weight:300}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* LOGIN */
+#login-screen{align-items:center;justify-content:center;padding:2rem;
+  background:linear-gradient(160deg,var(--cream) 0%,var(--soft) 100%)}
+.login-card{background:var(--white);border:1px solid var(--border);border-radius:2px;
+  padding:3rem 2.5rem;width:100%;max-width:400px;box-shadow:0 8px 40px var(--shadow)}
+.ornament{text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;
+  color:var(--rose);letter-spacing:0.3em;margin-bottom:0.3rem}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:300;
+  color:var(--deep);text-align:center;line-height:1.1;margin-bottom:0.4rem}
+.login-subtitle{text-align:center;font-size:0.8rem;color:var(--mauve);
+  letter-spacing:0.15em;text-transform:uppercase;margin-bottom:2.5rem}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:0.72rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--mauve);margin-bottom:0.4rem}
+.form-group input{width:100%;background:var(--soft);border:1px solid var(--border);
+  border-radius:2px;padding:0.75rem 1rem;font-family:'Jost',sans-serif;font-size:0.95rem;
+  color:var(--ink);outline:none;transition:border-color 0.2s}
+.form-group input:focus{border-color:var(--rose)}
+.btn-primary{width:100%;background:var(--deep);color:var(--cream);border:none;
+  border-radius:2px;padding:0.85rem;font-family:'Jost',sans-serif;font-size:0.8rem;
+  letter-spacing:0.18em;text-transform:uppercase;cursor:pointer;transition:background 0.2s;margin-top:0.5rem}
+.btn-primary:hover{background:var(--rose)}
+.btn-primary:disabled{background:var(--mauve);cursor:not-allowed}
+.toggle-link{text-align:center;margin-top:1.2rem;font-size:0.82rem;color:var(--mauve)}
+.toggle-link span{color:var(--rose);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.login-error{background:#fdecea;border:1px solid #f5c6c6;color:#a94442;font-size:0.82rem;
+  padding:0.6rem 0.9rem;border-radius:2px;margin-bottom:1rem;display:none}
+
+/* HEADER */
+.app-header{background:var(--white);border-bottom:1px solid var(--border);padding:1rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.app-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;
+  color:var(--deep);letter-spacing:0.05em}
+.app-logo em{color:var(--rose);font-style:italic}
+.header-right{display:flex;align-items:center;gap:1rem}
+.user-badge{font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--mauve)}
+.btn-sm{background:transparent;border:1px solid var(--border);border-radius:2px;
+  padding:0.4rem 0.9rem;font-family:'Jost',sans-serif;font-size:0.72rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--mauve);cursor:pointer;transition:all 0.2s}
+.btn-sm:hover{border-color:var(--rose);color:var(--rose)}
+
+/* TABS */
+.tab-nav{display:flex;background:var(--white);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab-btn{flex:1;min-width:80px;padding:0.75rem 0.5rem;border:none;background:transparent;
+  font-family:'Jost',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--mauve);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap}
+.tab-btn.active{color:var(--deep);border-bottom-color:var(--rose);font-weight:500}
+
+/* CONTENT */
+.app-content{flex:1;padding:1.5rem;max-width:680px;width:100%;margin:0 auto}
+.checkin-date{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;
+  color:var(--deep);margin-bottom:0.2rem}
+.section-sub{font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--mauve);margin-bottom:1.8rem}
+
+/* CARDS */
+.category-card{background:var(--white);border:1px solid var(--border);border-radius:2px;
+  padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 12px var(--shadow)}
+.category-header{display:flex;align-items:center;gap:0.7rem;margin-bottom:1.2rem}
+.category-icon{font-size:1.2rem}
+.category-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;
+  color:var(--deep);letter-spacing:0.04em}
+.field-label{font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--mauve);margin-bottom:0.6rem}
+.rating-row{display:flex;gap:0.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.rating-dot{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;font-family:'Jost',sans-serif;font-size:0.75rem;
+  color:var(--mauve);transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+.rating-dot:hover,.rating-dot.selected{background:var(--rose);border-color:var(--rose);color:var(--white)}
+.prompt-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.95rem;
+  color:var(--deep);margin-bottom:0.6rem;line-height:1.5}
+textarea{width:100%;background:var(--soft);border:1px solid var(--border);border-radius:2px;
+  padding:0.75rem;font-family:'Jost',sans-serif;font-size:0.88rem;color:var(--ink);
+  resize:vertical;min-height:80px;outline:none;transition:border-color 0.2s;line-height:1.5}
+textarea:focus{border-color:var(--rose)}
+
+/* SAVE BAR */
+.save-bar{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--border);
+  padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.save-status{font-size:0.78rem;color:var(--mauve);font-style:italic}
+.btn-save{background:var(--deep);color:var(--cream);border:none;border-radius:2px;
+  padding:0.7rem 1.8rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.15em;
+  text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+.btn-save:hover{background:var(--rose)}
+.btn-save:disabled{background:var(--mauve);cursor:not-allowed}
+
+/* TOGETHER */
+.page-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;
+  color:var(--deep);margin-bottom:0.2rem}
+.date-select-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem}
+.date-select-row label{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--mauve)}
+.date-select-row input[type="date"]{background:var(--white);border:1px solid var(--border);
+  border-radius:2px;padding:0.4rem 0.7rem;font-family:'Jost',sans-serif;font-size:0.85rem;
+  color:var(--ink);outline:none;cursor:pointer}
+.together-grid{display:grid;gap:1.2rem}
+.together-card{background:var(--white);border:1px solid var(--border);border-radius:2px;
+  overflow:hidden;box-shadow:0 2px 12px var(--shadow)}
+.together-card-header{background:var(--soft);padding:0.8rem 1.2rem;display:flex;
+  align-items:center;gap:0.6rem;border-bottom:1px solid var(--border)}
+.together-card-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--deep)}
+.together-responses{display:grid;grid-template-columns:1fr 1fr}
+.response-col{padding:1rem 1.2rem}
+.response-col:first-child{border-right:1px solid var(--border)}
+.response-who{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:0.6rem;font-weight:500}
+.pip-row{display:flex;gap:3px;margin-bottom:0.5rem;flex-wrap:wrap}
+.pip{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.pip.filled{background:var(--rose)}
+.response-answer{font-size:0.85rem;color:var(--ink);line-height:1.5;font-style:italic}
+.response-empty{font-size:0.82rem;color:var(--border);font-style:italic}
+.note-section{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.note-label{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--mauve);margin-bottom:0.5rem}
+.empty-msg{text-align:center;padding:3rem 1rem;color:var(--mauve);
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic}
+
+/* HISTORY */
+.history-list{display:grid;gap:0.8rem}
+.history-item{background:var(--white);border:1px solid var(--border);border-radius:2px;
+  padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:border-color 0.2s;box-shadow:0 1px 6px var(--shadow)}
+.history-item:hover{border-color:var(--rose)}
+.history-date{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--deep)}
+.history-meta{font-size:0.75rem;color:var(--mauve);margin-top:0.2rem}
+.history-arrow{color:var(--rose);font-size:1.1rem}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:rgba(250,246,241,0.9);
+  align-items:center;justify-content:center;z-index:999;display:none}
+.loading-overlay.show{display:flex}
+.spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--rose);
+  border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--mauve);
+  font-style:italic;text-align:center}
+
+@media(max-width:480px){
+  .together-responses{grid-template-columns:1fr}
+  .response-col:first-child{border-right:none;border-bottom:1px solid var(--border)}
+  .app-content{padding:1rem}
+  .login-card{padding:2rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay" class="loading-overlay">
+  <div>
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">Loading…</div>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="ornament">✦</div>
+    <div class="login-title">Us</div>
+    <div class="login-subtitle">Daily Check-In</div>
+    <div id="login-error" class="login-error"></div>
+
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign In</button>
+      <div class="toggle-link">No account? <span onclick="showRegister()">Create one</span></div>
+    </div>
+
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Your name (shown to partner)</label>
+        <input type="text" id="reg-name" placeholder="e.g. Jershona"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="At least 6 characters" autocomplete="new-password"/>
+      </div>
+      <button class="btn-primary" id="reg-btn" onclick="handleRegister()">Create Account</button>
+      <div class="toggle-link">Already have one? <span onclick="showLogin()">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app-screen" class="screen">
+  <div class="app-header">
+    <div class="app-logo">Us <em>✦</em></div>
+    <div class="header-right">
+      <div class="user-badge" id="header-username"></div>
+      <button class="btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="checkin" onclick="switchTab('checkin')">Today</button>
+    <button class="tab-btn" data-tab="together" onclick="switchTab('together')">Together</button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">History</button>
+  </div>
+
+  <!-- TODAY -->
+  <div id="tab-checkin" class="app-content">
+    <div class="checkin-date" id="checkin-date"></div>
+    <div class="section-sub">How are you today?</div>
+    <div id="checkin-categories"></div>
+  </div>
+
+  <!-- TOGETHER -->
+  <div id="tab-together" class="app-content" style="display:none">
+    <div style="margin-bottom:1rem">
+      <div class="page-title">Side by Side</div>
+      <div class="section-sub" style="margin-bottom:0">Your responses, together</div>
+    </div>
+    <div class="date-select-row">
+      <label>Viewing</label>
+      <input type="date" id="together-date-input" onchange="renderTogether()"/>
+    </div>
+    <div id="together-grid" class="together-grid"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="app-content" style="display:none">
+    <div style="margin-bottom:1.5rem">
+      <div class="page-title">Our Journey</div>
+      <div class="section-sub" style="margin-bottom:0">Every check-in, together</div>
+    </div>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+  <div id="save-bar" class="save-bar">
+    <div class="save-status" id="save-status"></div>
+    <button class="btn-save" id="save-btn" onclick="saveCheckin()">Save Check-In</button>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword,
+         signInWithEmailAndPassword, signOut,
+         onAuthStateChanged, updateProfile }     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc,
+         collection, getDocs, query, orderBy }   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ══════════════════════════════
+// FIREBASE CONFIG
+// ══════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyBLfwbpnqYyQMSCbUY1ypCEpAPxh-F5Z2U",
+  authDomain: "us-checkin-59451.firebaseapp.com",
+  projectId: "us-checkin-59451",
+  storageBucket: "us-checkin-59451.firebasestorage.app",
+  messagingSenderId: "996231608980",
+  appId: "1:996231608980:web:5960337942cf0cff215281",
+  measurementId: "G-GPXG71W4RE"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ══════════════════════════════
+// CATEGORIES
+// ══════════════════════════════
+const CATEGORIES = [
+  { id:'mental',    icon:'🧠', title:'Mental',
+    prompt:'What thoughts or worries are taking up the most space in your mind right now?' },
+  { id:'physical',  icon:'💪', title:'Physical',
+    prompt:'How does your body feel today — energy, pain, rest, or anything else physical?' },
+  { id:'emotional', icon:'🌸', title:'Emotional',
+    prompt:'What emotion is closest to the surface for you today?' },
+  { id:'intimacy',  icon:'🕯️', title:'Intimacy',
+    prompt:'How connected do you feel to your partner right now, and what do you need in this area?' },
+  { id:'spiritual', icon:'✨', title:'Spiritual',
+    prompt:'How grounded or at peace do you feel in your spirit today?' }
+];
+
+const todayStr = new Date().toLocaleDateString('en-CA');
+let currentUser = null;
+
+// ══════════════════════════════
+// AUTH STATE
+// ══════════════════════════════
+onAuthStateChanged(auth, user => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('header-username').textContent = user.displayName || user.email;
+    document.getElementById('login-screen').classList.remove('active');
+    document.getElementById('app-screen').classList.add('active');
+    initApp();
+  } else {
+    currentUser = null;
+    document.getElementById('app-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+  }
+});
+
+// ══════════════════════════════
+// AUTH HANDLERS
+// ══════════════════════════════
+function showErr(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+window.showLogin = () => {
+  document.getElementById('login-form').style.display = 'block';
+  document.getElementById('register-form').style.display = 'none';
+  document.getElementById('login-error').style.display = 'none';
+};
+window.showRegister = () => {
+  document.getElementById('register-form').style.display = 'block';
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('login-error').style.display = 'none';
+};
+
+window.handleLogin = async () => {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showErr('Please enter your email and password.');
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch(e) {
+    btn.disabled = false; btn.textContent = 'Sign In';
+    showErr(friendlyError(e.code));
+  }
+};
+
+window.handleRegister = async () => {
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!name || !email || !password) return showErr('Please fill in all fields.');
+  if (password.length < 6) return showErr('Password must be at least 6 characters.');
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    // Save user profile to Firestore so partner can see their name
+    await setDoc(doc(db, 'users', cred.user.uid), { name, email, uid: cred.user.uid });
+  } catch(e) {
+    btn.disabled = false; btn.textContent = 'Create Account';
+    showErr(friendlyError(e.code));
+  }
+};
+
+window.handleLogout = () => signOut(auth);
+
+function friendlyError(code) {
+  const map = {
+    'auth/user-not-found':      'No account found with that email.',
+    'auth/wrong-password':      'Incorrect password.',
+    'auth/email-already-in-use':'That email already has an account.',
+    'auth/invalid-email':       'Please enter a valid email address.',
+    'auth/weak-password':       'Password must be at least 6 characters.',
+    'auth/invalid-credential':  'Email or password is incorrect.',
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+
+// ══════════════════════════════
+// APP INIT
+// ══════════════════════════════
+function initApp() {
+  const d = new Date();
+  document.getElementById('checkin-date').textContent =
+    d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  document.getElementById('together-date-input').value = todayStr;
+  switchTab('checkin');
+  renderCheckin();
+}
+
+window.switchTab = (tab) => {
+  ['checkin','together','history'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.querySelector(`[data-tab="${t}"]`).classList.toggle('active', t === tab);
+  });
+  document.getElementById('save-bar').style.display = tab === 'checkin' ? 'flex' : 'none';
+  if (tab === 'together') renderTogether();
+  if (tab === 'history')  renderHistory();
+};
+
+// ══════════════════════════════
+// TODAY TAB
+// ══════════════════════════════
+async function renderCheckin() {
+  const container = document.getElementById('checkin-categories');
+  container.innerHTML = '<div class="empty-msg" style="font-style:normal">Loading…</div>';
+
+  // Load existing entry if any
+  const ref      = doc(db, 'checkins', todayStr, 'entries', currentUser.uid);
+  const snap     = await getDoc(ref);
+  const existing = snap.exists() ? snap.data() : {};
+  container.innerHTML = '';
+
+  CATEGORIES.forEach(cat => {
+    const saved   = existing[cat.id] || {};
+    const ratingV = saved.rating || 0;
+    const answerV = saved.answer || '';
+
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="category-header">
+        <span class="category-icon">${cat.icon}</span>
+        <span class="category-title">${cat.title}</span>
+      </div>
+      <div class="field-label">How are you feeling? (1–10)</div>
+      <div class="rating-row" id="rating-${cat.id}">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n=>`
+          <button class="rating-dot ${ratingV===n?'selected':''}"
+            data-cat="${cat.id}" data-val="${n}"
+            onclick="selectRating('${cat.id}',${n})">${n}</button>
+        `).join('')}
+      </div>
+      <div class="field-label">Reflection</div>
+      <div class="prompt-text">${cat.prompt}</div>
+      <textarea id="answer-${cat.id}" placeholder="Write freely…">${esc(answerV)}</textarea>
+    `;
+    container.appendChild(card);
+  });
+
+  const noteCard = document.createElement('div');
+  noteCard.className = 'category-card';
+  noteCard.innerHTML = `
+    <div class="category-header">
+      <span class="category-icon">💌</span>
+      <span class="category-title">A Note for Us</span>
+    </div>
+    <div class="prompt-text" style="margin-bottom:0.7rem">Anything you want your partner to know today?</div>
+    <textarea id="answer-shared" placeholder="Write a note…">${esc(existing.sharedNote||'')}</textarea>
+  `;
+  container.appendChild(noteCard);
+  document.getElementById('save-status').textContent = '';
+}
+
+window.selectRating = (catId, val) => {
+  document.querySelectorAll(`[data-cat="${catId}"]`).forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.dataset.val) === val);
+  });
+  document.getElementById('save-status').textContent = 'Unsaved changes';
+};
+
+function getSelectedRating(catId) {
+  const sel = document.querySelector(`[data-cat="${catId}"].selected`);
+  return sel ? parseInt(sel.dataset.val) : 0;
+}
+
+window.saveCheckin = async () => {
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  showLoading('Saving your check-in…');
+
+  const entry = {
+    uid:         currentUser.uid,
+    displayName: currentUser.displayName || currentUser.email,
+    date:        todayStr,
+    savedAt:     new Date().toISOString()
+  };
+  CATEGORIES.forEach(cat => {
+    entry[cat.id] = {
+      rating: getSelectedRating(cat.id),
+      answer: document.getElementById(`answer-${cat.id}`).value.trim()
+    };
+  });
+  entry.sharedNote = document.getElementById('answer-shared').value.trim();
+
+  try {
+    // Save entry under checkins/{date}/entries/{uid}
+    await setDoc(doc(db, 'checkins', todayStr, 'entries', currentUser.uid), entry);
+    // Track this date in the dates collection for history
+    await setDoc(doc(db, 'dates', todayStr), { date: todayStr }, { merge: true });
+    hideLoading();
+    btn.disabled = false;
+    document.getElementById('save-status').textContent = 'Saved ✓';
+    setTimeout(()=>{ document.getElementById('save-status').textContent=''; }, 3000);
+  } catch(e) {
+    hideLoading();
+    btn.disabled = false;
+    document.getElementById('save-status').textContent = 'Save failed — try again';
+    console.error(e);
+  }
+};
+
+// ══════════════════════════════
+// TOGETHER TAB
+// ══════════════════════════════
+async function renderTogether() {
+  const dateVal = document.getElementById('together-date-input').value || todayStr;
+  const grid    = document.getElementById('together-grid');
+  grid.innerHTML = '<div class="empty-msg" style="font-style:normal">Loading…</div>';
+
+  try {
+    const entriesSnap = await getDocs(collection(db, 'checkins', dateVal, 'entries'));
+    if (entriesSnap.empty) {
+      grid.innerHTML = '<div class="empty-msg">No check-ins found for this date.<br>Be the first to share.</div>';
+      return;
+    }
+
+    const entries = {};
+    entriesSnap.forEach(d => { entries[d.id] = d.data(); });
+    const uids = Object.keys(entries);
+    grid.innerHTML = '';
+
+    CATEGORIES.forEach(cat => {
+      const card = document.createElement('div');
+      card.className = 'together-card';
+
+      const displayUids = uids.slice(0, 2);
+      let cols = '';
+      displayUids.forEach(uid => {
+        const data   = entries[uid]?.[cat.id] || {};
+        const name   = entries[uid]?.displayName || 'Partner';
+        const rating = data.rating || 0;
+        const pips   = [1,2,3,4,5,6,7,8,9,10].map(n =>
+          `<div class="pip ${n<=rating?'filled':''}"></div>`).join('');
+        cols += `
+          <div class="response-col">
+            <div class="response-who">${esc(name)}</div>
+            <div class="field-label" style="margin-bottom:0.3rem">${rating>0?rating+'/10':'No rating'}</div>
+            <div class="pip-row">${pips}</div>
+            ${data.answer
+              ? `<div class="response-answer">${esc(data.answer)}</div>`
+              : `<div class="response-empty">No response yet</div>`}
+          </div>`;
+      });
+      if (displayUids.length === 1) {
+        cols += `<div class="response-col"><div class="response-empty" style="padding-top:1.5rem">Partner hasn't checked in yet</div></div>`;
+      }
+
+      let noteHtml = '';
+      displayUids.forEach(uid => {
+        const note = entries[uid]?.sharedNote;
+        const name = entries[uid]?.displayName || 'Partner';
+        if (note) noteHtml += `
+          <div style="margin-bottom:0.6rem">
+            <span style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--rose);font-weight:500;">${esc(name)}</span><br>
+            <span style="font-size:0.85rem;font-style:italic;line-height:1.5;">${esc(note)}</span>
+          </div>`;
+      });
+
+      card.innerHTML = `
+        <div class="together-card-header">
+          <span>${cat.icon}</span>
+          <span class="together-card-title">${cat.title}</span>
+        </div>
+        <div class="together-responses">${cols}</div>
+        ${noteHtml ? `<div class="note-section"><div class="note-label">💌 Notes</div>${noteHtml}</div>` : ''}
+      `;
+      grid.appendChild(card);
+    });
+  } catch(e) {
+    grid.innerHTML = '<div class="empty-msg">Couldn\'t load data. Check your connection.</div>';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════
+// HISTORY TAB
+// ══════════════════════════════
+async function renderHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = '<div class="empty-msg" style="font-style:normal">Loading…</div>';
+
+  try {
+    const datesSnap = await getDocs(collection(db, 'dates'));
+    if (datesSnap.empty) {
+      list.innerHTML = '<div class="empty-msg">Your journey starts today.<br>Complete your first check-in.</div>';
+      return;
+    }
+
+    const dates = [];
+    datesSnap.forEach(d => dates.push(d.data().date));
+    dates.sort((a,b) => b.localeCompare(a));
+    list.innerHTML = '';
+
+    for (const date of dates) {
+      const entriesSnap = await getDocs(collection(db, 'checkins', date, 'entries'));
+      const names = [];
+      entriesSnap.forEach(d => names.push(d.data().displayName || 'Someone'));
+      const label = new Date(date+'T12:00:00').toLocaleDateString('en-US',
+        { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <div>
+          <div class="history-date">${label}</div>
+          <div class="history-meta">${esc(names.join(' & '))}</div>
+        </div>
+        <div class="history-arrow">→</div>
+      `;
+      item.addEventListener('click', () => {
+        document.getElementById('together-date-input').value = date;
+        switchTab('together');
+      });
+      list.appendChild(item);
+    }
+  } catch(e) {
+    list.innerHTML = '<div class="empty-msg">Couldn\'t load history. Check your connection.</div>';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════
+// UTILS
+// ══════════════════════════════
+function esc(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showLoading(msg='Loading…') {
+  document.getElementById('loading-text').textContent = msg;
+  document.getElementById('loading-overlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('show');
+}
+
+// Enter key
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const loginVis = document.getElementById('login-form').style.display !== 'none';
+  const regVis   = document.getElementById('register-form').style.display !== 'none';
+  if (loginVis) window.handleLogin();
+  else if (regVis) window.handleRegister();
+});
+</script>
+</body>
+</html>
